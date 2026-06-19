@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tijn's Leerplatform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;color:#1a2535;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1e4d7b,#2e7bcf);color:white;padding:20px 24px;display:flex;align-items:center;gap:16px}
+.header-emoji{font-size:2.2rem}
+.header h1{font-size:1.4rem;font-weight:800}
+.header p{font-size:0.83rem;opacity:.85;margin-top:3px}
+
+/* NAV */
+.nav{display:flex;background:white;border-bottom:2px solid #e2e8f0;overflow-x:auto}
+.nav-btn{padding:13px 20px;border:none;background:none;cursor:pointer;font-size:0.85rem;font-weight:600;color:#666;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s}
+.nav-btn:hover{color:#2e7bcf;background:#f5f9ff}
+.nav-btn.active{color:#2e7bcf;border-bottom-color:#2e7bcf;background:#f5f9ff}
+
+/* MAIN */
+.main{padding:24px;max-width:860px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:white;border-radius:14px;padding:22px 24px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:5px solid #2e7bcf}
+.card.groen{border-left-color:#06d6a0}.card.oranje{border-left-color:#f4a261}
+.card.paars{border-left-color:#9b5de5}.card.geel{border-left-color:#ffd166}
+.card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.card-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:#eef4fb;flex-shrink:0}
+.card-title{font-size:1.05rem;font-weight:700}
+.card-sub{font-size:0.8rem;color:#888;margin-top:2px}
+
+/* LESSEN GRID */
+.lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:20px}
+.lesson-tile{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.07);cursor:pointer;transition:all .2s;border:2px solid #e2e8f0;position:relative}
+.lesson-tile:hover{border-color:#2e7bcf;transform:translateY(-2px);box-shadow:0 6px 18px rgba(46,123,207,.15)}
+.lesson-tile.done{border-color:#06d6a0}
+.lesson-tile .tile-emoji{font-size:2rem;margin-bottom:8px}
+.lesson-tile .tile-title{font-weight:700;font-size:0.95rem;margin-bottom:4px}
+.lesson-tile .tile-sub{font-size:0.78rem;color:#888}
+.lesson-tile .tile-badge{position:absolute;top:12px;right:12px;background:#06d6a0;color:white;border-radius:20px;font-size:0.7rem;font-weight:700;padding:2px 8px}
+.lesson-tile .tile-score{position:absolute;bottom:12px;right:12px;font-size:0.75rem;color:#2e7bcf;font-weight:700}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed #b8d9ef;border-radius:14px;padding:32px;text-align:center;background:#f7fbff;cursor:pointer;transition:all .2s;margin-bottom:16px}
+.upload-zone:hover{border-color:#2e7bcf;background:#eef4fb}
+.upload-zone .uz-icon{font-size:2.5rem;margin-bottom:8px}
+.upload-zone p{color:#555;font-size:0.9rem}
+.upload-zone small{color:#999;font-size:0.78rem}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:10px;border:none;cursor:pointer;font-size:0.88rem;font-weight:600;transition:all .2s}
+.btn-primary{background:#2e7bcf;color:white}.btn-primary:hover{background:#1e4d7b}
+.btn-green{background:#06d6a0;color:white}.btn-green:hover{background:#04b88a}
+.btn-ghost{background:white;border:2px solid #e2e8f0;color:#555}.btn-ghost:hover{border-color:#2e7bcf;color:#2e7bcf}
+.btn-red{background:#ef476f;color:white}.btn-red:hover{background:#c0143c}
+
+/* LESSON VIEWER */
+.lesson-viewer{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.viewer-bar{background:#1e4d7b;color:white;padding:14px 20px;display:flex;align-items:center;gap:12px}
+.viewer-bar h3{font-size:1rem;font-weight:700;flex:1}
+.viewer-iframe{width:100%;border:none;min-height:80vh;display:block}
+
+/* PROGRESS SUMMARY */
+.prog-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f4f8}
+.prog-row:last-child{border-bottom:none}
+.prog-label{flex:1;font-size:0.88rem;font-weight:600}
+.prog-bar-wrap{width:120px;background:#e2e8f0;border-radius:8px;height:8px}
+.prog-bar-fill{background:#06d6a0;height:100%;border-radius:8px;transition:width .5s}
+.prog-pct{font-size:0.78rem;color:#888;width:36px;text-align:right}
+.score-chip{background:#eef4fb;color:#2e7bcf;border-radius:8px;padding:2px 9px;font-size:0.78rem;font-weight:700}
+
+/* TIP */
+.tip{background:#fffbea;border:1px solid #ffd166;border-radius:10px;padding:10px 14px;font-size:0.85rem;display:flex;gap:8px;margin-bottom:12px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999;display:none}
+.modal-bg.open{display:flex}
+.modal{background:white;border-radius:16px;padding:28px;max-width:480px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal h2{font-size:1.1rem;font-weight:700;margin-bottom:10px}
+.modal p{font-size:0.88rem;color:#555;margin-bottom:16px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.9rem;margin-bottom:12px;outline:none}
+input[type=text]:focus{border-color:#2e7bcf}
+select{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.88rem;margin-bottom:12px;background:white;outline:none}
+select:focus{border-color:#2e7bcf}
+
+/* STAR RATING */
+.stars{display:flex;gap:6px;margin:8px 0}
+.star{font-size:1.6rem;cursor:pointer;opacity:.3;transition:opacity .15s}
+.star.on{opacity:1}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1e4d7b;color:white;padding:12px 20px;border-radius:12px;font-size:0.87rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:9999;transform:translateY(80px);opacity:0;transition:all .35s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:#aaa}
+.empty .e-icon{font-size:3rem;margin-bottom:12px}
+.empty p{font-size:0.9rem}
+
+/* RESPONSIVE */
+@media(max-width:480px){.lessons-grid{grid-template-columns:1fr 1fr}.header h1{font-size:1.1rem}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-emoji">🎓</div>
+  <div>
+    <h1>Tijn's Leerplatform</h1>
+    <p>Alle lessen op één plek · Stap voor stap leren</p>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="gotoPage('home',this)">🏠 Home</button>
+  <button class="nav-btn" onclick="gotoPage('lessen',this)">📚 Mijn Lessen</button>
+  <button class="nav-btn" onclick="gotoPage('voortgang',this)">📊 Voortgang</button>
+  <button class="nav-btn" onclick="gotoPage('beheer',this)">⚙️ Beheer</button>
+</div>
+
+<div class="main">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="card groen" style="margin-bottom:20px">
+    <div class="card-hdr">
+      <div class="card-ico">👋</div>
+      <div><div class="card-title">Hoi Tijn!</div><div class="card-sub">Kies een les om mee aan de slag te gaan</div></div>
+    </div>
+    <p style="font-size:0.9rem;line-height:1.7;color:#444">Klik op een les hieronder om te beginnen. Je kunt zo lang doen als je wilt — de lessen zijn altijd beschikbaar. Succes! 💪</p>
+  </div>
+
+  <div id="home-lessons-grid" class="lessons-grid"></div>
+
+  <div id="home-empty" class="empty" style="display:none">
+    <div class="e-icon">📭</div>
+    <p>Er zijn nog geen lessen toegevoegd.<br>Ga naar <strong>Beheer</strong> om een les toe te voegen.</p>
+  </div>
+</div>
+
+<!-- LESSEN -->
+<div class="page" id="page-lessen">
+  <div id="lesson-viewer-wrap" style="display:none">
+    <div class="lesson-viewer">
+      <div class="viewer-bar">
+        <span style="font-size:1.2rem" id="viewer-emoji">📖</span>
+        <h3 id="viewer-title">Les</h3>
+        <button class="btn btn-ghost" style="font-size:0.8rem;padding:6px 14px" onclick="closeViewer()">✕ Sluiten</button>
+      </div>
+      <iframe class="viewer-iframe" id="lesson-iframe" src="about:blank"></iframe>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:0.88rem;font-weight:600;color:#555">Hoe ging het?</span>
+      <div class="stars" id="rating-stars">
+        <span class="star" onclick="rate(1)">⭐</span>
+        <span class="star" onclick="rate(2)">⭐</span>
+        <span class="star" onclick="rate(3)">⭐</span>
+        <span class="star" onclick="rate(4)">⭐</span>
+        <span class="star" onclick="rate(5)">⭐</span>
+      </div>
+      <button class="btn btn-green" onclick="markCurrentDone()">✅ Les afgerond!</button>
+    </div>
+  </div>
+  <div id="lesson-list-wrap">
+    <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px">Alle lessen</h2>
+    <div id="lessen-grid" class="lessons-grid"></div>
+    <div id="lessen-empty" class="empty" style="display:none">
+      <div class="e-icon">📭</div>
+      <p>Nog geen lessen. Ga naar Beheer om er een toe te voegen.</p>
+    </div>
+  </div>
+</div>
+
+<!-- VOORTGANG -->
+<div class="page" id="page-voortgang">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hdr">
+      <div class="card-ico">📊</div>
+      <div><div class="card-title">Voortgang overzicht</div><div class="card-sub">Alle lessen en scores</div></div>
+    </div>
+    <div id="voortgang-summary" style="margin-bottom:16px"></div>
+    <div id="voortgang-list"></div>
+  </div>
+  <div class="card geel">
+    <div class="card-hdr">
+      <div class="card-ico">🏆</div>
+      <div><div class="card-title">Behaalde sterren</div></div>
+    </div>
+    <div id="sterren-display" style="font-size:1.5rem;letter-spacing:4px"></div>
+    <p style="font-size:0.82rem;color:#888;margin-top:6px" id="sterren-label"></p>
+  </div>
+</div>
+
+<!-- BEHEER -->
+<div class="page" id="page-beheer">
+  <div class="tip"><span>💡</span><span>Hier upload je nieuwe lessen voor Tijn. Een les is een HTML-bestand (zoals de bestanden die we al gemaakt hebben). Geef elke les een naam en een vakgebied.</span></div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico">➕</div>
+      <div><div class="card-title">Nieuwe les toevoegen</div><div class="card-sub">Upload een HTML-lesbestand</div></div>
+    </div>
+
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()" id="upload-zone">
+      <div class="uz-icon">📁</div>
+      <p><strong>Klik hier</strong> om een lesbestand te kiezen</p>
+      <small>HTML-bestanden (.html) — bijv. de bestanden die via Claude zijn gemaakt</small>
+    </div>
+    <input type="file" id="file-input" accept=".html" style="display:none" onchange="handleFileSelect(event)">
+
+    <div id="file-preview" style="display:none">
+      <div style="background:#e8faf5;border:1px solid #a0e8d4;border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:0.88rem">
+        <strong>📄 Geselecteerd:</strong> <span id="file-name"></span>
+      </div>
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Naam van de les</label>
+      <input type="text" id="lesson-name" placeholder="Bijv. Nederlands — Grammatica H1-4">
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Vak / Onderwerp</label>
+      <select id="lesson-subject">
+        <option value="Nederlands">📝 Nederlands</option>
+        <option value="Wiskunde">🔢 Wiskunde</option>
+        <option value="Engels">🇬🇧 Engels</option>
+        <option value="Duits">🇩🇪 Duits</option>
+        <option value="Aardrijkskunde">🌍 Aardrijkskunde</option>
+        <option value="Geschiedenis">📜 Geschiedenis</option>
+        <option value="Biologie">🌿 Biologie</option>
+        <option value="Natuur- en scheikunde">⚗️ Natuur- en scheikunde</option>
+        <option value="Andere">📚 Andere</option>
+      </select>
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:6px">Emoji (optioneel)</label>
+      <input type="text" id="lesson-emoji" placeholder="📖" maxlength="2" style="width:80px">
+      <div style="margin-top:6px">
+        <button class="btn btn-primary" onclick="addLesson()">➕ Les toevoegen</button>
+        <button class="btn btn-ghost" style="margin-left:8px" onclick="cancelUpload()">Annuleren</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card oranje">
+    <div class="card-hdr">
+      <div class="card-ico">📋</div>
+      <div><div class="card-title">Geüploade lessen</div><div class="card-sub">Hier zie je alle toegevoegde lessen</div></div>
+    </div>
+    <div id="beheer-list"></div>
+    <div id="beheer-empty" class="empty" style="display:none;padding:24px 0">
+      <div class="e-icon" style="font-size:2rem">📭</div>
+      <p>Nog geen lessen toegevoegd.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL: Verwijder bevestiging -->
+<div class="modal-bg" id="delete-modal">
+  <div class="modal">
+    <h2>🗑️ Les verwijderen?</h2>
+    <p>Weet je zeker dat je deze les wilt verwijderen? De voortgang van Tijn voor deze les gaat ook weg.</p>
+    <div class="modal-btns">
+      <button class="btn btn-red" onclick="confirmDelete()">Ja, verwijder</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let lessons = JSON.parse(localStorage.getItem('tijn_lessons') || '[]');
+let progress = JSON.parse(localStorage.getItem('tijn_progress') || '{}');
+let currentLessonId = null;
+let pendingFile = null;
+let deleteTarget = null;
+
+// ── EMOJI MAP ──
+const subjectEmoji = {
+  'Nederlands':'📝','Wiskunde':'🔢','Engels':'🇬🇧','Duits':'🇩🇪',
+  'Aardrijkskunde':'🌍','Geschiedenis':'📜','Biologie':'🌿',
+  'Natuur- en scheikunde':'⚗️','Andere':'📚'
+};
+
+// ── SAVE ──
+function save() {
+  localStorage.setItem('tijn_lessons', JSON.stringify(lessons));
+  localStorage.setItem('tijn_progress', JSON.stringify(progress));
+}
+
+// ── NAVIGATION ──
+function gotoPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'home') renderHome();
+  if (id === 'lessen') renderLessen();
+  if (id === 'voortgang') renderVoortgang();
+  if (id === 'beheer') renderBeheer();
+}
+
+// ── RENDER HOME ──
+function renderHome() {
+  const grid = document.getElementById('home-lessons-grid');
+  const empty = document.getElementById('home-empty');
+  grid.innerHTML = '';
+  if (lessons.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  lessons.forEach(l => grid.appendChild(makeTile(l, 'home')));
+}
+
+function makeTile(l, ctx) {
+  const p = progress[l.id] || {};
+  const emoji = l.emoji || subjectEmoji[l.subject] || '📖';
+  const div = document.createElement('div');
+  div.className = 'lesson-tile' + (p.done ? ' done' : '');
+  div.innerHTML = `
+    ${p.done ? '<div class="tile-badge">✓ Klaar</div>' : ''}
+    <div class="tile-emoji">${emoji}</div>
+    <div class="tile-title">${l.name}</div>
+    <div class="tile-sub">${l.subject}</div>
+    ${p.rating ? '<div class="tile-score">' + '⭐'.repeat(p.rating) + '</div>' : ''}
+  `;
+  div.onclick = () => openLesson(l.id);
+  return div;
+}
+
+// ── RENDER LESSEN ──
+function renderLessen() {
+  const grid = document.getElementById('lessen-grid');
+  const empty = document.getElementById('lessen-empty');
+  grid.innerHTML = '';
+  const viewer = document.getElementById('lesson-viewer-wrap');
+  const list = document.getElementById('lesson-list-wrap');
+  if (currentLessonId) { viewer.style.display='block'; list.style.display='none'; return; }
+  viewer.style.display = 'none';
+  list.style.display = 'block';
+  if (lessons.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  lessons.forEach(l => grid.appendChild(makeTile(l, 'lessen')));
+}
+
+// ── OPEN LESSON ──
+function openLesson(id) {
+  const l = lessons.find(x => x.id === id);
+  if (!l) return;
+  currentLessonId = id;
+  document.getElementById('viewer-title').textContent = l.name;
+  document.getElementById('viewer-emoji').textContent = l.emoji || subjectEmoji[l.subject] || '📖';
+  const iframe = document.getElementById('lesson-iframe');
+  const blob = new Blob([l.content], {type:'text/html'});
+  iframe.src = URL.createObjectURL(blob);
+  // set stars
+  const p = progress[id] || {};
+  updateStars(p.rating || 0);
+  // navigate to lessen tab
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelector('.nav-btn:nth-child(2)').classList.add('active');
+  document.getElementById('page-lessen').classList.add('active');
+  document.getElementById('lesson-viewer-wrap').style.display = 'block';
+  document.getElementById('lesson-list-wrap').style.display = 'none';
+}
+
+function closeViewer() {
+  currentLessonId = null;
+  document.getElementById('lesson-iframe').src = 'about:blank';
+  renderLessen();
+}
+
+function markCurrentDone() {
+  if (!currentLessonId) return;
+  if (!progress[currentLessonId]) progress[currentLessonId] = {};
+  progress[currentLessonId].done = true;
+  progress[currentLessonId].doneAt = new Date().toLocaleDateString('nl-NL');
+  save();
+  toast('🎉 Les afgerond! Goed gedaan Tijn!');
+  // update tile if visible
+  document.querySelectorAll('.lesson-tile').forEach(t => {
+    if (t.dataset && t.dataset.id === currentLessonId) t.classList.add('done');
+  });
+}
+
+function rate(n) {
+  if (!currentLessonId) return;
+  if (!progress[currentLessonId]) progress[currentLessonId] = {};
+  progress[currentLessonId].rating = n;
+  save();
+  updateStars(n);
+  toast('⭐ Beoordeling opgeslagen!');
+}
+
+function updateStars(n) {
+  document.querySelectorAll('.star').forEach((s,i) => {
+    s.classList.toggle('on', i < n);
+  });
+}
+
+// ── VOORTGANG ──
+function renderVoortgang() {
+  const total = lessons.length;
+  const doneCount = lessons.filter(l => (progress[l.id]||{}).done).length;
+  const pct = total ? Math.round(doneCount/total*100) : 0;
+  const totalStars = lessons.reduce((a,l) => a + ((progress[l.id]||{}).rating || 0), 0);
+
+  document.getElementById('voortgang-summary').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="text-align:center;background:#eef4fb;border-radius:12px;padding:14px 20px;min-width:100px">
+        <div style="font-size:2rem;font-weight:800;color:#2e7bcf">${doneCount}</div>
+        <div style="font-size:0.78rem;color:#888">lessen klaar</div>
+      </div>
+      <div style="text-align:center;background:#eef4fb;border-radius:12px;padding:14px 20px;min-width:100px">
+        <div style="font-size:2rem;font-weight:800;color:#2e7bcf">${total}</div>
+        <div style="font-size:0.78rem;color:#888">lessen totaal</div>
+      </div>
+      <div style="flex:1;min-width:160px">
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px"><span>Voortgang</span><strong>${pct}%</strong></div>
+        <div style="background:#e2e8f0;border-radius:8px;height:10px"><div style="background:#06d6a0;height:100%;border-radius:8px;width:${pct}%;transition:width .5s"></div></div>
+      </div>
+    </div>
+  `;
+
+  const list = document.getElementById('voortgang-list');
+  if (lessons.length === 0) { list.innerHTML = '<p style="color:#aaa;font-size:0.88rem">Nog geen lessen toegevoegd.</p>'; }
+  else {
+    list.innerHTML = lessons.map(l => {
+      const p = progress[l.id] || {};
+      const emoji = l.emoji || subjectEmoji[l.subject] || '📖';
+      return `<div class="prog-row">
+        <span style="font-size:1.1rem;margin-right:4px">${emoji}</span>
+        <span class="prog-label">${l.name}</span>
+        ${p.rating ? '<span class="score-chip">' + '⭐'.repeat(p.rating) + '</span>' : ''}
+        ${p.done ? '<span style="color:#06d6a0;font-size:0.8rem;font-weight:700">✓ Klaar</span>' : '<span style="color:#aaa;font-size:0.8rem">Nog te doen</span>'}
+        ${p.doneAt ? '<span style="font-size:0.75rem;color:#aaa;margin-left:4px">'+ p.doneAt +'</span>' : ''}
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('sterren-display').textContent = totalStars > 0 ? '⭐'.repeat(Math.min(totalStars,20)) : '—';
+  document.getElementById('sterren-label').textContent = totalStars > 0 ? totalStars + ' ster' + (totalStars !== 1 ? 'ren' : '') + ' verdiend!' : 'Nog geen sterren verdiend.';
+}
+
+// ── BEHEER ──
+function renderBeheer() {
+  const list = document.getElementById('beheer-list');
+  const empty = document.getElementById('beheer-empty');
+  if (lessons.length === 0) { list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = lessons.map(l => {
+    const emoji = l.emoji || subjectEmoji[l.subject] || '📖';
+    const p = progress[l.id] || {};
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f4f8">
+      <span style="font-size:1.3rem">${emoji}</span>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:0.9rem">${l.name}</div>
+        <div style="font-size:0.77rem;color:#888">${l.subject}${p.done ? ' · ✓ Afgerond' : ''}</div>
+      </div>
+      <button class="btn btn-ghost" style="font-size:0.78rem;padding:5px 12px" onclick="openLesson('${l.id}')">▶ Open</button>
+      <button class="btn btn-red" style="font-size:0.78rem;padding:5px 12px" onclick="askDelete('${l.id}')">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+// ── FILE UPLOAD ──
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  pendingFile = file;
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('lesson-name').value = file.name.replace('.html','').replace(/_/g,' ');
+  document.getElementById('file-preview').style.display = 'block';
+  document.getElementById('upload-zone').style.display = 'none';
+}
+
+function cancelUpload() {
+  pendingFile = null;
+  document.getElementById('file-preview').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('file-input').value = '';
+}
+
+function addLesson() {
+  if (!pendingFile) return;
+  const name = document.getElementById('lesson-name').value.trim() || pendingFile.name;
+  const subject = document.getElementById('lesson-subject').value;
+  const emoji = document.getElementById('lesson-emoji').value.trim() || subjectEmoji[subject] || '📖';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lesson = {
+      id: 'les_' + Date.now(),
+      name, subject, emoji,
+      content: e.target.result,
+      addedAt: new Date().toLocaleDateString('nl-NL')
+    };
+    lessons.push(lesson);
+    save();
+    cancelUpload();
+    renderBeheer();
+    toast('✅ Les "' + name + '" toegevoegd!');
+  };
+  reader.readAsText(pendingFile);
+}
+
+// ── DELETE ──
+function askDelete(id) {
+  deleteTarget = id;
+  document.getElementById('delete-modal').classList.add('open');
+}
+function closeModal() {
+  deleteTarget = null;
+  document.getElementById('delete-modal').classList.remove('open');
+}
+function confirmDelete() {
+  if (!deleteTarget) return;
+  lessons = lessons.filter(l => l.id !== deleteTarget);
+  delete progress[deleteTarget];
+  save();
+  closeModal();
+  renderBeheer();
+  toast('🗑️ Les verwijderd.');
+}
+
+// ── TOAST ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── DRAG & DROP ──
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.style.borderColor='#2e7bcf'; });
+uz.addEventListener('dragleave', () => { uz.style.borderColor='#b8d9ef'; });
+uz.addEventListener('drop', e => {
+  e.preventDefault();
+  uz.style.borderColor = '#b8d9ef';
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.html')) {
+    document.getElementById('file-input').files = e.dataTransfer.files;
+    handleFileSelect({target:{files:[file]}});
+  } else { toast('⚠️ Alleen HTML-bestanden worden ondersteund.'); }
+});
+
+// ── INIT ──
+renderHome();
+</script>
+</body>
+</html>
